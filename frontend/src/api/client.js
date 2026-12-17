@@ -44,6 +44,17 @@ export const api = {
   updateSupplier: (id, data) => request(`/suppliers/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
   deleteSupplier: (id) => request(`/suppliers/${id}`, { method: 'DELETE' }),
 
+  getTalleres: () => request('/talleres'),
+  createTaller: (data) => request('/talleres', { method: 'POST', body: JSON.stringify(data) }),
+  updateTaller: (id, data) => request(`/talleres/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+  getOrderSalidas: (orderId) => request(`/salidas/order/${orderId}`),
+  saveItemSalidas: (itemId, parts) => request(`/salidas/item/${itemId}`, { method: 'PUT', body: JSON.stringify({ parts }) }),
+  deleteSalida: (id) => request(`/salidas/${id}`, { method: 'DELETE' }),
+  getSalidas: (params = {}) => {
+    const qs = new URLSearchParams(Object.entries(params).filter(([,v]) => v)).toString();
+    return request(`/salidas${qs ? '?' + qs : ''}`);
+  },
+
   getSync: () => request('/sync'),
   runSync: () => request('/sync/run', { method: 'POST' }),
   retrySyncIssue: (id) => request(`/sync/issues/${id}/retry`, { method: 'POST' }),

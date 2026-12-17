@@ -1,5 +1,6 @@
 import { queryOne, transaction, nextCounter, getDB, formatOf } from '../database.js';
 import { addBusinessDays } from './dateCalculator.js';
+import { markSinLogo } from './salidas.js';
 
 export class DuplicateOtError extends Error {
   constructor(ot, existing) {
@@ -53,6 +54,7 @@ export function createOrder(data) {
     );
     const orderId = db.exec('SELECT last_insert_rowid()')[0].values[0][0];
     insertItems(orderId, data.items);
+    markSinLogo(orderId); // prendas que la OT indica "sin logo" quedan en bodega
     return queryOne('SELECT * FROM orders WHERE id = ?', [orderId]);
   });
 }

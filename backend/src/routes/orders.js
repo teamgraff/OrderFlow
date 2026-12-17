@@ -102,6 +102,7 @@ router.delete('/:id', (req, res) => {
   const changes = transaction(() => {
     const db = getDB();
     db.run('UPDATE sync_issues SET order_id = NULL WHERE order_id = ?', [id]);
+    db.run('DELETE FROM salidas WHERE order_id = ?', [id]);
     db.run('DELETE FROM order_items WHERE order_id = ?', [id]);
     db.run('DELETE FROM orders WHERE id = ?', [id]);
     return db.getRowsModified();

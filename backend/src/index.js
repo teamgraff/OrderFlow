@@ -15,6 +15,7 @@ async function start() {
   const { default: suppliersRouter } = await import('./routes/suppliers.js');
   const { default: dashboardRouter } = await import('./routes/dashboard.js');
   const { default: syncRouter } = await import('./routes/sync.js');
+  const { talleresRouter, salidasRouter } = await import('./routes/talleres.js');
   const { startSyncScheduler } = await import('./sync/scheduler.js');
   const { errorHandler } = await import('./middleware/errorHandler.js');
 
@@ -33,6 +34,8 @@ async function start() {
   app.use('/api/suppliers', suppliersRouter);
   app.use('/api/dashboard', dashboardRouter);
   app.use('/api/sync', syncRouter);
+  app.use('/api/talleres', talleresRouter);
+  app.use('/api/salidas', salidasRouter);
 
   // Serve frontend static files from the built dist folder
   const frontendDist = path.join(__dirname, '..', '..', 'frontend', 'dist');

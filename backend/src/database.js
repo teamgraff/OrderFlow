@@ -174,6 +174,41 @@ const MIGRATIONS = [
     db.run('CREATE UNIQUE INDEX IF NOT EXISTS ux_orders_of_number ON orders(of_number)');
     db.run('CREATE UNIQUE INDEX IF NOT EXISTS ux_orders_teamgraff_ot ON orders(teamgraff_ot)');
   },
+  // 2: Salidas a talleres de bordado/estampado, por prenda y talla (una prenda puede repartirse entre talleres).
+  () => {
+    db.run(`CREATE TABLE IF NOT EXISTS talleres (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      name TEXT NOT NULL,
+      phone TEXT,
+      active INTEGER NOT NULL DEFAULT 1,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    )`);
+    db.run(`CREATE TABLE IF NOT EXISTS salidas (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      order_id INTEGER NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
+      item_id INTEGER REFERENCES order_items(id) ON DELETE SET NULL,
+      product_name TEXT,
+      color TEXT,
+      size TEXT,
+      quantity INTEGER NOT NULL,
+      destino TEXT NOT NULL CHECK(destino IN ('taller','sin_logo')),
+      taller_id INTEGER REFERENCES talleres(id),
+      tecnica TEXT,
+      status TEXT NOT NULL DEFAULT 'por_enviar' CHECK(status IN ('por_enviar','en_taller','volvio','faltante')),
+      sent_at DATE,
+      expected_at DATE,
+      returned_at DATE,
+      notes TEXT,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    )`);
+    db.run('CREATE INDEX IF NOT EXISTS ix_salidas_order ON salidas(order_id)');
+    db.run('CREATE INDEX IF NOT EXISTS ix_salidas_item ON salidas(item_id)');
+    // Prendas que la OT ya indica "sin logo": quedan marcadas como "queda en bodega".
+    db.run(`INSERT INTO salidas (order_id, item_id, product_name, color, size, quantity, destino, status)
+      SELECT order_id, id, product_name, color, size, quantity, 'sin_logo', 'por_enviar' FROM order_items
+      WHERE quantity > 0 AND (LOWER(COALESCE(logo_position,'')) LIKE '%sin logo%' OR LOWER(COALESCE(logo_size,'')) LIKE '%sin logo%')`);
+  },
 ];
 
 function runMigrations() {

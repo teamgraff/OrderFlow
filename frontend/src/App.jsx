@@ -1,10 +1,11 @@
 import { BrowserRouter, Routes, Route, NavLink, Navigate } from 'react-router-dom';
-import { LayoutDashboard, PlusCircle, Truck, Package, RefreshCw } from 'lucide-react';
+import { LayoutDashboard, PlusCircle, Truck, Package, RefreshCw, Scissors } from 'lucide-react';
 import Dashboard from './pages/Dashboard';
 import NewOrder from './pages/NewOrder';
 import OrderDetail from './pages/OrderDetail';
 import Suppliers from './pages/Suppliers';
 import Sync from './pages/Sync';
+import Talleres from './pages/Talleres';
 
 function App() {
   return (
@@ -26,6 +27,10 @@ function App() {
               <PlusCircle size={20} className="icon" />
               <span>Nueva Orden</span>
             </NavLink>
+            <NavLink to="/talleres" className={({ isActive }) => `sidebar-link ${isActive ? 'active' : ''}`}>
+              <Scissors size={20} className="icon" />
+              <span>Talleres</span>
+            </NavLink>
             <NavLink to="/suppliers" className={({ isActive }) => `sidebar-link ${isActive ? 'active' : ''}`}>
               <Truck size={20} className="icon" />
               <span>Proveedores</span>
@@ -43,6 +48,7 @@ function App() {
             <Route path="/new-order" element={<NewOrder />} />
             <Route path="/orders/:id" element={<OrderDetail />} />
             <Route path="/suppliers" element={<Suppliers />} />
+            <Route path="/talleres" element={<Talleres />} />
             <Route path="/sync" element={<Sync />} />
           </Routes>
         </main>

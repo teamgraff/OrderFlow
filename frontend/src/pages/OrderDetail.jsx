@@ -4,6 +4,7 @@ import { ArrowLeft, Save, Trash2, CheckCircle, RefreshCw } from 'lucide-react';
 import { api } from '../api/client';
 import { formatOf, formatDate, ProcessingBadge } from '../components/orderMeta';
 import PurchaseEmail from '../components/PurchaseEmail';
+import SalidasTable from '../components/SalidasTable';
 
 const STATUS_MAP = {
   green: { label: 'Terminado', class: 'badge-green' },
@@ -240,6 +241,9 @@ export default function OrderDetail() {
 
       {/* Correo de compra */}
       {order.items && order.items.length > 0 && <PurchaseEmail items={order.items} onCopied={showToast} />}
+
+      {/* Bordado y estampado: a qué taller va cada prenda y talla */}
+      <SalidasTable key={`${order.id}-${order.items?.map(i => i.id).join(',')}`} orderId={order.id} onToast={showToast} />
 
       {/* Email */}
       {order.generated_email && (

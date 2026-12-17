@@ -1,5 +1,6 @@
 import { query, queryOne, run, transaction, getDB, formatOf } from '../database.js';
 import { createOrder, findByOt, insertItems, DuplicateOtError } from '../services/orderStore.js';
+import { relinkSalidas } from '../services/salidas.js';
 import { parseOtHtml, parseQuoteNet } from './otParsers.js';
 import { mapOtToOrder } from './mapOt.js';
 import { TeamgraffClient } from './teamgraffClient.js';
@@ -212,8 +213,11 @@ function refreshOrder(orderId, data) {
       [data.client_name, data.client_rut, data.contact_name, data.contact_email, data.teamgraff_quote,
         data.quote_date, data.logo_technique, data.notes, data.net_value ?? null, data.processing_status, data.review_notes, orderId]
     );
+    getDB().run('UPDATE salidas SET item_id = NULL WHERE order_id = ?', [orderId]);
     getDB().run('DELETE FROM order_items WHERE order_id = ?', [orderId]);
     insertItems(orderId, data.items);
+    // Las salidas a talleres ya anotadas se vuelven a unir con sus prendas (por nombre, color y talla).
+    relinkSalidas(orderId);
   });
 }
 
