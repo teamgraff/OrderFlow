@@ -14,7 +14,7 @@ const tec = (t) => (t ? t[0] + t.slice(1).toLowerCase() : '—');
 const ESTADO = { volvio: 'Volvió completo', faltante: 'Volvió con faltante', en_taller: 'Aún en el taller', atrasado: 'Aún en el taller (atrasado)' };
 
 /** Archivo que Excel abre directo (separado por punto y coma, con tildes). */
-function descargarExcel(data) {
+function descargarExcel(data, taller) {
   const filas = [['Taller', 'Estado', 'N° OT', 'Cliente', 'Prenda', 'Color', 'Talla', 'Cantidad', 'Técnica', 'Salió', 'Volvió', 'Nota']];
   for (const t of data.talleres) {
     for (const l of t.lineas) {
@@ -25,7 +25,7 @@ function descargarExcel(data) {
   const csv = filas.map((f) => f.map((v) => `"${String(v ?? '').replace(/"/g, '""')}"`).join(';')).join('\r\n');
   const url = URL.createObjectURL(new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' }));
   const a = document.createElement('a');
-  a.href = url; a.download = `reporte-talleres-${data.mes}.csv`;
+  a.href = url; a.download = `reporte-${taller ? taller.toLowerCase().replace(/[^a-z0-9áéíóúñ]+/gi, '-') : 'talleres'}-${data.mes}.csv`;
   document.body.appendChild(a); a.click(); a.remove();
   URL.revokeObjectURL(url);
 }
@@ -45,6 +45,7 @@ export default function ReporteTalleres() {
   }, [mes, tallerId]);
 
   const total = data?.talleres.reduce((a, t) => a + t.total_mes, 0) ?? 0;
+  const tallerElegido = talleres.find((t) => String(t.id) === String(tallerId))?.name;
 
   return (
     <div className="animate-fade-up reporte-talleres">
@@ -52,7 +53,7 @@ export default function ReporteTalleres() {
         <button className="btn btn-secondary btn-sm no-print" onClick={() => navigate('/talleres')} style={{ marginBottom: '0.75rem' }}>
           <ArrowLeft size={14} /> Volver a Talleres
         </button>
-        <h2>Reporte de talleres: {nombreMes(mes)}</h2>
+        <h2>{tallerElegido ? `Reporte de ${tallerElegido}` : 'Reporte de talleres'}: {nombreMes(mes)}</h2>
         <p>Lo que cada taller entregó en el mes, según la fecha en que volvió. Sirve para pagarle a cada uno a fin de mes.</p>
       </div>
 
@@ -63,7 +64,7 @@ export default function ReporteTalleres() {
           {talleres.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
         </select>
         <button className="btn btn-secondary btn-sm" onClick={() => window.print()}><Printer size={14} /> Imprimir o guardar PDF</button>
-        <button className="btn btn-secondary btn-sm" disabled={!data?.talleres.length} onClick={() => descargarExcel(data)}>
+        <button className="btn btn-secondary btn-sm" disabled={!data?.talleres.length} onClick={() => descargarExcel(data, tallerElegido)}>
           <Download size={14} /> Descargar para Excel
         </button>
       </div>
