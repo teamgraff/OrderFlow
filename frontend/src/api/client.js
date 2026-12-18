@@ -50,6 +50,10 @@ export const api = {
   getOrderSalidas: (orderId) => request(`/salidas/order/${orderId}`),
   saveItemSalidas: (itemId, parts) => request(`/salidas/item/${itemId}`, { method: 'PUT', body: JSON.stringify({ parts }) }),
   deleteSalida: (id) => request(`/salidas/${id}`, { method: 'DELETE' }),
+  getReporteTalleres: (params = {}) => {
+    const qs = new URLSearchParams(Object.entries(params).filter(([, v]) => v)).toString();
+    return request(`/salidas/reporte${qs ? '?' + qs : ''}`);
+  },
   getSalidas: (params = {}) => {
     const qs = new URLSearchParams(Object.entries(params).filter(([,v]) => v)).toString();
     return request(`/salidas${qs ? '?' + qs : ''}`);

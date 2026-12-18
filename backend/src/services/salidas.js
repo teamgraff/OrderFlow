@@ -205,3 +205,48 @@ export function summary() {
     pendientes,
   };
 }
+
+/**
+ * Reporte del mes por taller, para pagarles: cuenta lo que VOLVIÓ del taller en ese mes
+ * (por la fecha de vuelta). Lo que volvió con faltante se cuenta aparte, para revisarlo antes de pagar.
+ * También muestra lo que salió ese mes y sigue en el taller, que se paga cuando vuelva.
+ */
+export function reporteMensual({ mes, taller_id } = {}) {
+  const m = /^\d{4}-\d{2}$/.test(String(mes ?? '')) ? mes : today().slice(0, 7);
+  const params = [];
+  let filtroTaller = '';
+  if (taller_id) { filtroTaller = ' AND s.taller_id = ?'; params.push(Number(taller_id)); }
+  const rows = query(
+    `SELECT s.*, t.name AS taller_name, o.custom_ot, o.of_number, o.client_name
+     FROM salidas s JOIN orders o ON o.id = s.order_id LEFT JOIN talleres t ON t.id = s.taller_id
+     WHERE s.destino = 'taller' AND (
+       (s.status IN ('volvio','faltante') AND substr(s.returned_at, 1, 7) = ?)
+       OR (s.status = 'en_taller' AND substr(s.sent_at, 1, 7) = ?)
+     )${filtroTaller}
+     ORDER BY t.name, s.returned_at, o.custom_ot, s.id`,
+    [m, m, ...params]
+  );
+  const hoy = today();
+  const porTaller = new Map();
+  for (const s of rows) {
+    const k = s.taller_id ?? 0;
+    const t = porTaller.get(k) ?? {
+      taller_id: s.taller_id, taller: s.taller_name || 'Sin taller',
+      terminadas: 0, con_faltante: 0, en_taller: 0, bordado: 0, estampado: 0, ots: new Set(), lineas: [],
+    };
+    const linea = { ...s, visual_status: visualStatus(s, hoy) };
+    if (s.status === 'en_taller') t.en_taller += s.quantity;
+    else {
+      if (s.status === 'volvio') t.terminadas += s.quantity; else t.con_faltante += s.quantity;
+      if (s.tecnica === 'BORDADO') t.bordado += s.quantity;
+      if (s.tecnica === 'ESTAMPADO') t.estampado += s.quantity;
+      t.ots.add(s.order_id);
+    }
+    t.lineas.push(linea);
+    porTaller.set(k, t);
+  }
+  const talleres = [...porTaller.values()]
+    .map(({ ots, ...t }) => ({ ...t, ots: ots.size, total_mes: t.terminadas + t.con_faltante }))
+    .sort((a, b) => b.total_mes - a.total_mes || a.taller.localeCompare(b.taller));
+  return { mes: m, talleres };
+}

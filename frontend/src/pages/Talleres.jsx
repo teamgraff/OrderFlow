@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Search, Truck, AlertTriangle, Clock, PackageX, Plus } from 'lucide-react';
+import { Search, Truck, AlertTriangle, Clock, PackageX, Plus, FileText } from 'lucide-react';
 import { api } from '../api/client';
 import { ESTADOS } from '../components/SalidasTable';
 import { formatOf } from '../components/orderMeta';
@@ -79,6 +79,9 @@ export default function Talleres() {
       <div className="page-header">
         <h2>Talleres</h2>
         <p>Dónde está cada trabajo de bordado y estampado. Las salidas se anotan dentro de cada OT.</p>
+        <button className="btn btn-primary btn-sm" style={{ marginTop: '0.75rem' }} onClick={() => navigate('/talleres/reporte')}>
+          <FileText size={14} /> Reporte del mes para pagar a los talleres
+        </button>
       </div>
 
       <div className="stats-grid">

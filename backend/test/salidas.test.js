@@ -88,3 +88,31 @@ test('Reprocesar la OT desde Teamgraff no pierde lo que ya se anotó', async () 
   assert.equal(after.items[0].parts[0].taller_name, 'Bordados Ramírez');
   assert.equal(after.orphans.length, 0);
 });
+
+test('Reporte del mes: cuenta por taller lo que volvió ese mes; lo que sigue en el taller va aparte', () => {
+  const a = taller('Bordados Ramírez'); const b = taller('Estampados Sur');
+  const o = orderWith([
+    { product_name: 'Polera Pique', color: 'Azul', size: 'M', quantity: 50 },
+    { product_name: 'Polar', color: 'Negro', size: 'L', quantity: 20 },
+  ]);
+  const [i1, i2] = S.orderSalidas(o.id).items;
+  S.saveItemParts(i1.id, [
+    { quantity: 30, destino: 'taller', taller_id: a, tecnica: 'BORDADO', status: 'volvio', sent_at: '2026-11-25', returned_at: '2026-12-03' },
+    { quantity: 10, destino: 'taller', taller_id: b, tecnica: 'ESTAMPADO', status: 'faltante', sent_at: '2026-12-01', returned_at: '2026-12-10' },
+    { quantity: 10, destino: 'taller', taller_id: a, tecnica: 'BORDADO', status: 'volvio', sent_at: '2026-11-02', returned_at: '2026-11-20' },
+  ]);
+  S.saveItemParts(i2.id, [{ quantity: 20, destino: 'taller', taller_id: a, tecnica: 'BORDADO', status: 'en_taller', sent_at: '2026-12-15' }]);
+
+  const dic = S.reporteMensual({ mes: '2026-12' });
+  assert.equal(dic.mes, '2026-12');
+  const ra = dic.talleres.find((t) => t.taller === 'Bordados Ramírez');
+  const rb = dic.talleres.find((t) => t.taller === 'Estampados Sur');
+  assert.equal(ra.total_mes, 30, 'noviembre no se cuenta en diciembre');
+  assert.equal(ra.bordado, 30);
+  assert.equal(ra.en_taller, 20, 'lo que salió en diciembre y no vuelve se muestra aparte');
+  assert.equal(ra.ots, 1);
+  assert.equal(rb.total_mes, 10);
+  assert.equal(rb.con_faltante, 10);
+  assert.equal(S.reporteMensual({ mes: '2026-11' }).talleres[0].total_mes, 10);
+  assert.deepEqual(S.reporteMensual({ mes: '2026-12', taller_id: b }).talleres.map((t) => t.taller), ['Estampados Sur']);
+});

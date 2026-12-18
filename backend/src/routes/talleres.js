@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { query, queryOne, run } from '../database.js';
-import { orderSalidas, saveItemParts, listSalidas, summary, deleteOrphan } from '../services/salidas.js';
+import { orderSalidas, saveItemParts, listSalidas, summary, deleteOrphan, reporteMensual } from '../services/salidas.js';
 
 // Talleres externos de bordado/estampado (no confundir con los proveedores de prendas).
 export const talleresRouter = Router();
@@ -35,6 +35,11 @@ export const salidasRouter = Router();
 
 salidasRouter.get('/', (req, res) => {
   res.json({ rows: listSalidas(req.query), summary: summary() });
+});
+
+// Reporte del mes por taller (para pagarles a fin de mes).
+salidasRouter.get('/reporte', (req, res) => {
+  res.json(reporteMensual(req.query));
 });
 
 salidasRouter.get('/order/:orderId', (req, res) => {

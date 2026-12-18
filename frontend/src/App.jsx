@@ -6,6 +6,7 @@ import OrderDetail from './pages/OrderDetail';
 import Suppliers from './pages/Suppliers';
 import Sync from './pages/Sync';
 import Talleres from './pages/Talleres';
+import ReporteTalleres from './pages/ReporteTalleres';
 
 function App() {
   return (
@@ -49,6 +50,7 @@ function App() {
             <Route path="/orders/:id" element={<OrderDetail />} />
             <Route path="/suppliers" element={<Suppliers />} />
             <Route path="/talleres" element={<Talleres />} />
+            <Route path="/talleres/reporte" element={<ReporteTalleres />} />
             <Route path="/sync" element={<Sync />} />
           </Routes>
         </main>

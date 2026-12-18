@@ -810,3 +810,12 @@ body {
     width: 100%;
   }
 }
+
+/* Reporte de talleres: al imprimir solo se ve el reporte. */
+@media print {
+  .sidebar, .no-print, .toast-container { display: none !important; }
+  .main-content { margin: 0 !important; padding: 0 !important; }
+  .reporte-taller { break-inside: avoid; }
+  .reporte-talleres .card { box-shadow: none !important; border: 1px solid #ccc; }
+  .reporte-talleres, .reporte-talleres * { color: #000 !important; background: #fff !important; }
+}
